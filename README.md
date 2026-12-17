@@ -4,10 +4,10 @@
 
 # AISEC
 
-### Android'den Windows'a Güvenli Uzak Bağlantı
+### Secure Remote Access from Android to Windows
 
-Cihazlar karşılıklı imzalı bir eşleştirmeyle tanışır, görüntü ve kontrol WebRTC üzerinden **uçtan uca şifreli** akar.
-Sunucu yalnızca buluşma noktasıdır; ekran trafiğini hiçbir zaman görmez.
+Devices are introduced through mutually signed pairing; screen and input flow over WebRTC with **end-to-end encryption**.
+The server is only a rendezvous point and never sees screen traffic.
 
 ![.NET](https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
@@ -18,48 +18,48 @@ Sunucu yalnızca buluşma noktasıdır; ekran trafiğini hiçbir zaman görmez.
 
 ---
 
-## 🧩 Bileşenler
+## 🧩 Components
 
-| Klasör | Açıklama |
+| Folder | Description |
 |---|---|
-| 🖥️ `windows/` | Windows ajanı (.NET 10, WPF). Durum merkezi, davet kodu, onay penceresi, CNG bilgisayar anahtarı, ekran yakalama, oturum bildirimi, imzalı güncelleme |
-| 📱 `android/` | Android uygulaması (Kotlin, Jetpack Compose, Material 3, minSdk 29). Kimlik anahtarı Android Keystore'da tutulur |
-| 🌐 `server/` | Buluşma servisi: ASP.NET Core minimal API ve aynı uç noktaların PHP sürümü (`server/php`) |
-| 🧪 `tests/` | Eşleştirme, oturum ve WebRTC taşıma testleri |
-| 🛠️ `tools/` | Sürüm derleme, güncelleme imzalama (`tools/Release`) ve FTPS yükleme betikleri |
-| 📐 `docs/MIMARI.md` | Mimari, tasarım kararları ve tehdit modeli |
+| 🖥️ `windows/` | Windows agent (.NET 10, WPF). Status center, invitation code, approval dialog, CNG machine key, screen capture, session notice, signed updates |
+| 📱 `android/` | Android app (Kotlin, Jetpack Compose, Material 3, minSdk 29). Identity key stored in Android Keystore |
+| 🌐 `server/` | Rendezvous service: ASP.NET Core minimal API plus a PHP implementation of the same endpoints (`server/php`) |
+| 🧪 `tests/` | Pairing, session and WebRTC transport tests |
+| 🛠️ `tools/` | Release build, update signing (`tools/Release`) and FTPS upload scripts |
+| 📐 `docs/MIMARI.md` | Architecture, design decisions and threat model (Turkish) |
 
-## 🔐 Güvenlik Modeli
+## 🔐 Security Model
 
-- **Donanıma bağlı kimlik:** Her cihazın dışa aktarılamaz kendi anahtar çifti vardır (Windows CNG / Android Keystore).
-- **İmzalı eşleştirme:** Kısa ömürlü davet koduyla yapılır, iki taraf da birbirini imzayla doğrular.
-- **Kör sunucu:** Servis ekran veya giriş trafiği taşımaz, gizli anahtar tutmaz. Kötü niyetli bir servis bile eşleştirmenin gizliliğini bozamaz.
-- **Görünür oturum:** Bağlantı Windows'ta her zaman bildirilir ve yerel olarak kesilebilir.
+- **Hardware-bound identity:** Every device has its own non-exportable key pair (Windows CNG / Android Keystore).
+- **Signed pairing:** Done with a short-lived invitation code; both sides verify each other by signature.
+- **Blind server:** The service never carries screen or input traffic and holds no secret keys. Even a malicious service cannot break pairing confidentiality.
+- **Visible sessions:** Every connection is always announced on Windows and can be terminated locally.
 
-Ayrıntılar için [docs/MIMARI.md](docs/MIMARI.md) dosyasına bakın.
+See [docs/MIMARI.md](docs/MIMARI.md) for details.
 
-## 📋 Gereksinimler
+## 📋 Requirements
 
 - .NET 10 SDK
 - JDK 17, Gradle 8.9, Android SDK Platform 35
-- Node.js (yalnızca `tests/transport` için)
+- Node.js (only for `tests/transport`)
 
-## 🚀 Geliştirme
+## 🚀 Development
 
-**Servis** (birinci terminal):
+**Service** (first terminal):
 
 ```powershell
 dotnet run --project server/Service.csproj -- --urls http://127.0.0.1:5088
 ```
 
-**Windows ajanı** (ikinci terminal):
+**Windows agent** (second terminal):
 
 ```powershell
 $env:AISEC_SERVICE = "http://127.0.0.1:5088"
 dotnet run --project windows/Agent.csproj
 ```
 
-**Android** (USB hata ayıklaması açık cihaza kurar):
+**Android** (installs to a device with USB debugging enabled):
 
 ```bash
 cd android
@@ -68,22 +68,22 @@ gradle :app:installDebug
 ```
 
 > [!IMPORTANT]
-> Telefonun servise erişebilmesi için geçerli TLS sertifikalı bir HTTPS adresi gerekir.
+> The phone needs an HTTPS address with a valid TLS certificate to reach the service.
 
-İsteğe bağlı TURN sunucusu ortam değişkenleriyle verilir: `TURN_URL`, `TURN_USER`, `TURN_PASSWORD`.
+An optional TURN server is configured through environment variables: `TURN_URL`, `TURN_USER`, `TURN_PASSWORD`.
 
-## 📦 Sürüm Yayınlama
+## 📦 Releasing
 
 ```powershell
-./tools/publish.ps1 -Version 0.6.0 -Build 60 -Notes "Sürüm notları"
-./tools/upload-ftp.ps1 -User <ftp-kullanıcısı> -FtpHost <ftp-sunucusu>
+./tools/publish.ps1 -Version 0.6.0 -Build 60 -Notes "Release notes"
+./tools/upload-ftp.ps1 -User <ftp-user> -FtpHost <ftp-host>
 ```
 
-Release imza anahtarı ve parolası depo dışında tutulur (`%USERPROFILE%\aisec-release`).
+The release signing key and its password are kept outside the repository (`%USERPROFILE%\aisec-release`).
 
-## 📄 Lisans
+## 📄 License
 
-Tüm hakları saklıdır. Bu depo yalnızca inceleme ve portfolyo amacıyla yayınlanmıştır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+All rights reserved. This repository is published for viewing and portfolio purposes only. See [LICENSE](LICENSE) for details.
 
 ---
 
