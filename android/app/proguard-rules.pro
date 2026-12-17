@@ -1,0 +1,3 @@
+-keep class org.webrtc.** { *; }
+-keep class io.getstream.webrtc.** { *; }
+-dontwarn org.webrtc.**

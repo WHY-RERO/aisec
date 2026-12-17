@@ -1,0 +1,10 @@
+dist/
+android/local.properties
+
+bin/
+obj/
+.gradle/
+.kotlin/
+android/app/build/
+*.hprof
+node_modules/

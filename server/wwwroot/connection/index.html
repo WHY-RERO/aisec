@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AISEC · Bağlantı denemesi</title>
+<style>:root{font:18px system-ui;color:#142638;background:#eff4f5}main{max-width:40rem;margin:5vh auto;padding:1.4rem;background:white;border-radius:1rem}button,textarea{font:inherit;padding:.65rem}button{margin:.25rem 0}textarea{box-sizing:border-box;width:100%}output,label{display:block;margin:1rem 0 .4rem}output{font-weight:bold}
+</style>
+<main><h1>Bağlantı denemesi</h1>
+<p>İki cihazda bu sayfayı açın. Birinci cihazda teklif oluşturun ve çıktıyı diğer cihaza özel bir kanaldan gönderin. İkinci cihazda teklifi uygulayıp oluşan yanıtı birinci cihaza geri gönderin. Kodlar ağ adresleri ve geçici oturum bilgileri içerir.</p>
+<button id="offer">Teklif oluştur</button>
+<label for="local">Bu cihazın çıktısı</label><textarea id="local" readonly rows="3"></textarea>
+<label for="remote">Diğer cihazdan gelen teklif veya yanıt</label><textarea id="remote" rows="3" maxlength="65536"></textarea>
+<button id="apply">Gelen kodu uygula</button>
+<button id="probe" disabled>Deneme mesajı gönder</button>
+<button id="end" disabled>Bağlantıyı kes</button>
+<output id="status" role="status">Oturum kapalı.</output>
+</main><script type="module" src="./connection.js"></script></html>

@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteRule ^v1/pair/([0-9A-F]{32})/(response|accept)$ v1/pair.php?room=$1&slot=$2 [L,QSA]
+RewriteRule ^v1/bell/([0-9A-F]{32})(/seen)?$ v1/bell.php?room=$1&seen=$2 [L,QSA]
+RewriteRule ^v1/common\.php$ - [F]
+<FilesMatch "\.php$">
+  Header set Cache-Control "no-store"
+</FilesMatch>
